@@ -22,3 +22,5 @@
   per operation whose `description` and `inputSchema` equal the descriptor's. Pins
   protocol version `2025-11-25`, JSON (not SSE) replies to single requests, a required
   `Mcp-Session-Id`, and tool names with `.` replaced by `_`.
+- CLAUDE.md: drop references to `just test` and `docs/DECISIONS.md`, which this repo does
+  not have.
