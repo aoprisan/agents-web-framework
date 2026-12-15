@@ -12,14 +12,14 @@ POST {{base}}/op/invoice.create?mode=plan
 Idempotency-Key: plan-inv-{{run_id}}
 {"customer_id": "{{customer_id}}", "lines": [{"description": "Consulting", "amount_cents": 120000}, {"description": "Travel", "amount_cents": 3000}]}
 HTTP 200
+[Captures]
+token: jsonpath "$.plan.commit_token"
+planned_id: jsonpath "$.data.invoice_id"
 [Asserts]
 jsonpath "$.ok" == true
 jsonpath "$.data.total_cents" == 123000
 jsonpath "$.plan.effects" count >= 1
 jsonpath "$.plan.commit_token" startsWith "ct_"
-[Captures]
-token: jsonpath "$.plan.commit_token"
-planned_id: jsonpath "$.data.invoice_id"
 
 # Nothing was written
 POST {{base}}/op/invoice.get
