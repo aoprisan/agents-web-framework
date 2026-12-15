@@ -9,7 +9,8 @@ enough that three independent implementations behave identically.
 1. `docs/agent-contract.md` is normative. Every change to it needs a matching change in
    `schemas/` or `tests/`, or a note in the PR explaining why neither is affected.
 2. Schemas are JSON Schema draft 2020-12 and must compile (`just schemas`).
-3. Tests are Hurl files. One file per contract section, numbered to match the spec.
+3. Tests are Hurl files. One file per contract section, numbered to match the spec
+   (subsections may get their own file, e.g. `02-mcp.hurl` for 2.3).
    Each test must be runnable against a fresh server with only `base` and `run_id` set.
 4. Tests only use the reference app's operations (`reference-app/invoicing.md`).
    Files run in parallel, so each one creates the data it needs.
@@ -36,7 +37,7 @@ enough that three independent implementations behave identically.
       `approval.schema.json`; reference them from the spec.
 - [x] **M2: complete suite.** Cover every row of spec sections 2 to 9 with at least one
       test, including `plan_stale` (two plans, one commit, then the second commit).
-- [ ] **M3: MCP checks.** Add tests that `tools/list` on `/mcp` returns one tool per
+- [x] **M3: MCP checks.** Add tests that `tools/list` on `/mcp` returns one tool per
       operation with the same input schema as the op descriptor.
 - [ ] **M4: v0.1.0 tag** once bifrost passes the suite.
 

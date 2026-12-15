@@ -18,3 +18,7 @@
   suite cannot cover are marked.
 - Tests use `contains` instead of `includes`, which mis-handles one-item matches and is
   deprecated in Hurl 8.
+- Add spec section 2.3 (MCP) and `tests/02-mcp.hurl` (M3): `tools/list` returns one tool
+  per operation whose `description` and `inputSchema` equal the descriptor's. Pins
+  protocol version `2025-11-25`, JSON (not SSE) replies to single requests, a required
+  `Mcp-Session-Id`, and tool names with `.` replaced by `_`.

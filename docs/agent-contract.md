@@ -39,7 +39,7 @@ client) MUST be generated from the declaration. Nothing is written twice by hand
 | --- | --- | --- |
 | `/op/{name}` | POST | Call. Body = input JSON. `?mode=plan` = dry run. |
 | `/op/{name}/commit` | POST | Apply a plan. Body `{"commit_token": "..."}`. |
-| `/mcp` | POST, GET | MCP over Streamable HTTP. One tool per operation. *(Tests: M3.)* |
+| `/mcp` | POST, GET | MCP over Streamable HTTP (section 2.3). One tool per operation. |
 | `/openapi.json` | GET | OpenAPI 3.1. |
 | `/.well-known/agent-card.json` | GET | A2A agent card. One skill per operation. |
 | `/llms.txt` | GET | One line per operation + link to its descriptor. |
@@ -68,6 +68,25 @@ call will apply and holds at least one `money` or `irreversible` effect. `approv
 server runs the call and stores its envelope in `response`. A human's `reason` is free
 text and is wrapped as untrusted (section 8). *(Not covered by the suite:
 it runs with `AGENT_CONTRACT_AUTO_APPROVE=1`, so no approval is ever pending.)*
+
+### 2.3 MCP
+
+`/mcp` speaks MCP over Streamable HTTP. To keep three implementations identical and
+testable, the contract pins the choices MCP leaves open:
+
+- The server MUST support protocol version `2025-11-25`.
+- A POST carrying one JSON-RPC request MUST be answered with `Content-Type:
+  application/json`, not an SSE stream. A notification gets 202 with no body.
+- The `initialize` response MUST carry an `Mcp-Session-Id` header; later requests send
+  it back, along with `MCP-Protocol-Version`.
+- `initialize` declares the `tools` capability.
+- `tools/list` returns every tool in one page (no `nextCursor`), one per operation:
+  - `name` is the operation name with each `.` replaced by `_` (`invoice.create` →
+    `invoice_create`), because some clients reject dots in tool names. A framework MUST
+    reject an app in which two operations map to the same tool name. *(Not covered:
+    framework-side check.)*
+  - `description` equals the descriptor's `doc`.
+  - `inputSchema` equals the descriptor's `input_schema`, value for value.
 
 ## 3. Envelope
 
