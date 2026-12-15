@@ -1,0 +1,5 @@
+{ "id": "tr_11", "op": "invoice.create", "mode": "call",
+  "input": { "customer_id": "cus_missing", "lines": [ { "description": "a", "amount_cents": 1 } ] },
+  "reads": [ { "target": "customer", "key": "cus_missing", "version": null } ],
+  "decision": { "outcome": "error", "status": 422, "code": "customer_not_found" }, "effects": [],
+  "started_at": "2026-12-15T12:00:01Z", "duration_ms": 2 }

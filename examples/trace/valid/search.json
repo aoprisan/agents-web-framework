@@ -1,0 +1,4 @@
+{ "id": "tr_10", "op": "customer.search", "mode": "call", "input": { "query": "Acme" },
+  "reads": [ { "target": "customer", "key": "name~Acme", "version": 7 } ],
+  "decision": { "outcome": "ok", "status": 200 }, "effects": [],
+  "started_at": "2026-12-15T12:00:00Z", "duration_ms": 3 }
