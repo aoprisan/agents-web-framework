@@ -3,6 +3,19 @@
   "$id": "https://github.com/aoprisan/agent-contract/schemas/envelope.schema.json",
   "title": "Operation response envelope",
   "type": "object",
+  "$defs": {
+    "effect": {
+      "description": "One effect an operation applies (trace, approval) or would apply (plan).",
+      "type": "object",
+      "required": ["kind", "target", "summary"],
+      "properties": {
+        "kind": { "enum": ["insert", "update", "delete", "external", "money", "irreversible"] },
+        "target": { "type": "string" },
+        "summary": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  },
   "required": ["ok", "trace"],
   "properties": {
     "ok": { "type": "boolean" },
@@ -26,16 +39,7 @@
       "properties": {
         "effects": {
           "type": "array",
-          "items": {
-            "type": "object",
-            "required": ["kind", "target", "summary"],
-            "properties": {
-              "kind": { "enum": ["insert", "update", "delete", "external", "money", "irreversible"] },
-              "target": { "type": "string" },
-              "summary": { "type": "string" }
-            },
-            "additionalProperties": false
-          }
+          "items": { "$ref": "#/$defs/effect" }
         },
         "commit_token": { "type": "string", "pattern": "^ct_" },
         "expires_at": { "type": "string", "format": "date-time" }

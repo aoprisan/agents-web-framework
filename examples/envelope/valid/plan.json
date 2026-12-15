@@ -1,0 +1,3 @@
+{ "ok": true, "data": { "invoice_id": "inv_81", "total_cents": 123000 }, "trace": "tr_02",
+  "plan": { "effects": [ { "kind": "insert", "target": "invoice", "summary": "insert invoice inv_81" } ],
+            "commit_token": "ct_9f2", "expires_at": "2026-12-15T12:05:00Z" } }
