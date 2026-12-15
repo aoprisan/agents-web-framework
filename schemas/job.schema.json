@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/aoprisan/agent-contract/schemas/job.schema.json",
+  "title": "Long-running operation state served at /_agent/jobs/{id}",
+  "type": "object",
+  "required": ["id", "op", "status", "created_at", "updated_at", "trace"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^job_" },
+    "op": { "type": "string" },
+    "status": { "enum": ["queued", "running", "succeeded", "failed", "cancelled"] },
+    "progress": {
+      "type": "object",
+      "required": ["done"],
+      "properties": {
+        "done": { "type": "integer", "minimum": 0 },
+        "total": { "type": "integer", "minimum": 0 },
+        "message": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "created_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "trace": { "type": "string", "pattern": "^tr_" },
+    "response": {
+      "$ref": "envelope.schema.json",
+      "description": "Final envelope of the operation, as a synchronous call would have returned it"
+    }
+  },
+  "allOf": [
+    { "if": { "properties": { "status": { "enum": ["succeeded", "failed"] } } }, "then": { "required": ["response"] } },
+    { "if": { "properties": { "status": { "enum": ["queued", "running"] } } }, "then": { "not": { "required": ["response"] } } },
+    { "if": { "properties": { "status": { "const": "succeeded" } } }, "then": { "properties": { "response": { "type": "object", "properties": { "ok": { "const": true } } } } } },
+    { "if": { "properties": { "status": { "const": "failed" } } }, "then": { "properties": { "response": { "type": "object", "properties": { "ok": { "const": false } } } } } }
+  ],
+  "additionalProperties": false
+}
