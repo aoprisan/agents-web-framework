@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/aoprisan/agent-contract/schemas/approval.schema.json",
+  "title": "Human-approval gate state served at /_agent/approvals/{id}",
+  "type": "object",
+  "required": ["id", "op", "status", "input", "effects", "requested_at", "expires_at", "trace"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^ap_" },
+    "op": { "type": "string" },
+    "status": { "enum": ["pending", "approved", "rejected", "expired"] },
+    "input": { "description": "Input of the call awaiting approval" },
+    "effects": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Effects the call will apply once approved; includes at least one money or irreversible effect",
+      "items": { "$ref": "envelope.schema.json#/$defs/effect" }
+    },
+    "requested_at": { "type": "string", "format": "date-time" },
+    "expires_at": { "type": "string", "format": "date-time" },
+    "decided_at": { "type": "string", "format": "date-time" },
+    "reason": {
+      "type": "object",
+      "description": "Free text from the human approver, wrapped as untrusted (section 8)",
+      "required": ["untrusted"],
+      "properties": { "untrusted": { "type": "string" } },
+      "additionalProperties": false
+    },
+    "trace": { "type": "string", "pattern": "^tr_", "description": "Trace of the request that asked for approval" },
+    "response": {
+      "$ref": "envelope.schema.json",
+      "description": "Envelope of the operation once it ran after approval"
+    }
+  },
+  "allOf": [
+    { "if": { "properties": { "status": { "enum": ["approved", "rejected"] } } }, "then": { "required": ["decided_at"] } },
+    { "if": { "properties": { "status": { "const": "approved" } } }, "then": { "required": ["response"] } },
+    { "if": { "properties": { "status": { "enum": ["pending", "rejected", "expired"] } } }, "then": { "not": { "required": ["response"] } } },
+    { "if": { "properties": { "status": { "const": "pending" } } }, "then": { "not": { "required": ["decided_at"] } } }
+  ],
+  "additionalProperties": false
+}
