@@ -22,14 +22,15 @@ enough that three independent implementations behave identically.
 | Command | Does |
 | --- | --- |
 | `just schemas` | Compiles every schema with ajv (via npx). |
+| `just examples` | Validates `examples/<schema>/valid` (must pass) and `invalid` (must fail). |
 | `just lint` | Checks Hurl syntax with `hurlfmt --check`. |
 | `just conformance <base>` | Runs the suite against a live server. |
-| `just check` | `schemas` + `lint`; must pass before every commit. |
+| `just check` | `schemas` + `examples` + `lint`; must pass before every commit. |
 
 ## Milestones
 
 - [ ] **M0: green CI.** `just check` passes locally and in GitHub Actions.
-- [ ] **M1: complete schemas.** Add `trace.schema.json`, `job.schema.json`,
+- [x] **M1: complete schemas.** Add `trace.schema.json`, `job.schema.json`,
       `approval.schema.json`; reference them from the spec.
 - [ ] **M2: complete suite.** Cover every row of spec sections 2 to 9 with at least one
       test, including `plan_stale` (two plans, one commit, then the second commit).

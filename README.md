@@ -14,7 +14,8 @@ application, and LLM agents that call it.
 | Path | Contents |
 | --- | --- |
 | `docs/agent-contract.md` | The normative spec (v0.1). |
-| `schemas/` | JSON Schemas (draft 2020-12) for the envelope, errors and op descriptors. |
+| `schemas/` | JSON Schemas (draft 2020-12) for the envelope, errors, op descriptors, traces, jobs and approvals. |
+| `examples/` | Valid and invalid documents per schema, checked by `just examples`. |
 | `reference-app/invoicing.md` | The small API every framework implements as its demo. |
 | `tests/*.hurl` | Conformance tests, run against any server with [Hurl](https://hurl.dev). |
 

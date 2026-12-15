@@ -45,9 +45,29 @@ client) MUST be generated from the declaration. Nothing is written twice by hand
 | `/llms.txt` | GET | One line per operation + link to its descriptor. |
 | `/_agent/ops` | GET | List of op descriptors. |
 | `/_agent/ops/{name}` | GET | Op descriptor (schemas/op-descriptor.schema.json). |
-| `/_agent/jobs/{id}` | GET | Long-running op status; SSE with `Accept: text/event-stream`. |
-| `/_agent/approvals/{id}` | GET | Human-approval gate state. |
-| `/_agent/trace/{id}` | GET | Recorded input, reads and decision for one request. |
+| `/_agent/jobs/{id}` | GET | Long-running op status (schemas/job.schema.json); SSE with `Accept: text/event-stream`. |
+| `/_agent/approvals/{id}` | GET | Human-approval gate state (schemas/approval.schema.json). |
+| `/_agent/trace/{id}` | GET | Recorded input, reads and decision for one request (schemas/trace.schema.json). |
+
+### 2.1 Jobs
+
+A job document has a `status` of `queued`, `running`, `succeeded`, `failed` or
+`cancelled`. `succeeded` and `failed` jobs MUST carry `response`, the envelope a
+synchronous call would have returned (`ok` true and false respectively); `queued` and
+`running` jobs MUST NOT. With `Accept: text/event-stream` the server sends one event per
+change, named after the status, whose `data` is the full job document, and closes the
+stream after a terminal status. *(Not covered by the suite: the reference app has no
+long-running operation.)*
+
+### 2.2 Approvals
+
+A 202 `approval_required` envelope carries `approval`, the URL of an approval document.
+Its `status` is `pending`, `approved`, `rejected` or `expired`; `effects` lists what the
+call will apply and holds at least one `money` or `irreversible` effect. `approved` and
+`rejected` approvals MUST carry `decided_at`; `pending` ones MUST NOT. Once approved the
+server runs the call and stores its envelope in `response`. A human's `reason` is free
+text and is wrapped as untrusted (section 8). *(Not covered by the suite:
+it runs with `AGENT_CONTRACT_AUTO_APPROVE=1`, so no approval is ever pending.)*
 
 ## 3. Envelope
 
@@ -119,8 +139,19 @@ Output fields holding free text supplied by users or third parties MUST be seria
 
 ## 9. Traces
 
-Every response has a `trace` id. `/_agent/trace/{id}` returns
-`{ "op", "input", "reads", "decision", "effects", "started_at", "duration_ms" }`.
+Every response has a `trace` id. `/_agent/trace/{id}` returns a trace document
+(schemas/trace.schema.json):
+`{ "id", "op", "mode", "input", "reads", "decision", "effects", "started_at", "duration_ms" }`.
+
+- `mode` is `call`, `plan` or `commit`.
+- `reads` lists every value the handler read through the framework as
+  `{ "target", "key", "version" }`, in order; `version` is `null` when nothing was found.
+  Commit compares these versions to decide `plan_stale` (section 5).
+- `decision` is `{ "outcome", "status", "code"? }` with `outcome` one of `ok`, `error`,
+  `approval_required`, `replayed`; `code` is required when `outcome` is `error`.
+- `effects` lists the effects actually applied (same shape as plan effects), so it is
+  empty for plan mode, errors and replays.
+
 A framework MUST be able to replay a trace in tests and get the same decision.
 
 ## 10. Author-agent requirements
