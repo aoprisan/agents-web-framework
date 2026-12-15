@@ -1,0 +1,6 @@
+{ "id": "tr_12", "op": "invoice.create", "mode": "commit",
+  "input": { "customer_id": "cus_1", "lines": [ { "description": "Consulting", "amount_cents": 120000 } ] },
+  "reads": [ { "target": "customer", "key": "cus_1", "version": "v3" } ],
+  "decision": { "outcome": "ok", "status": 200 },
+  "effects": [ { "kind": "insert", "target": "invoice", "summary": "insert invoice inv_81" } ],
+  "started_at": "2026-12-15T12:00:02Z", "duration_ms": 5 }

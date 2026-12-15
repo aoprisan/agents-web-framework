@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/aoprisan/agent-contract/schemas/trace.schema.json",
+  "title": "Request trace served at /_agent/trace/{id}",
+  "type": "object",
+  "required": ["id", "op", "mode", "input", "reads", "decision", "effects", "started_at", "duration_ms"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^tr_", "description": "Same value as the envelope's trace" },
+    "op": { "type": "string", "description": "Operation name as requested, even if unknown" },
+    "mode": { "enum": ["call", "plan", "commit"] },
+    "input": { "description": "Request body as received (commit: the planned input, not the token)" },
+    "reads": {
+      "type": "array",
+      "description": "Every value the handler read through the framework, in order. Plan commit compares versions to detect plan_stale.",
+      "items": {
+        "type": "object",
+        "required": ["target", "key", "version"],
+        "properties": {
+          "target": { "type": "string", "description": "Table or resource, e.g. customer" },
+          "key": { "type": "string", "description": "Primary key or query, e.g. cus_81" },
+          "version": {
+            "anyOf": [{ "type": "string" }, { "type": "integer" }, { "type": "null" }],
+            "description": "Opaque version of what was read; null when the row was absent"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "decision": {
+      "type": "object",
+      "required": ["outcome", "status"],
+      "properties": {
+        "outcome": { "enum": ["ok", "error", "approval_required", "replayed"] },
+        "status": { "type": "integer", "minimum": 100, "maximum": 599, "description": "HTTP status sent" },
+        "code": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "description": "Error code when outcome is error" }
+      },
+      "allOf": [
+        { "if": { "properties": { "outcome": { "const": "error" } } }, "then": { "required": ["code"] } }
+      ],
+      "additionalProperties": false
+    },
+    "effects": {
+      "type": "array",
+      "description": "Effects actually applied. Empty for plan mode, errors and replays.",
+      "items": { "$ref": "envelope.schema.json#/$defs/effect" }
+    },
+    "started_at": { "type": "string", "format": "date-time" },
+    "duration_ms": { "type": "integer", "minimum": 0 }
+  },
+  "additionalProperties": false
+}

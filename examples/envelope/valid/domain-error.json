@@ -1,0 +1,4 @@
+{ "ok": false, "trace": "tr_03",
+  "error": { "type": "urn:op:invoice.create:customer_not_found", "code": "customer_not_found",
+             "title": "Customer not found", "path": "/customer_id", "retryable": false,
+             "next": [ { "op": "customer.search", "why": "find the id by name" } ] } }

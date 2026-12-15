@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/aoprisan/agent-contract/schemas/envelope.schema.json",
+  "title": "Operation response envelope",
+  "type": "object",
+  "$defs": {
+    "effect": {
+      "description": "One effect an operation applies (trace, approval) or would apply (plan).",
+      "type": "object",
+      "required": ["kind", "target", "summary"],
+      "properties": {
+        "kind": { "enum": ["insert", "update", "delete", "external", "money", "irreversible"] },
+        "target": { "type": "string" },
+        "summary": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": ["ok", "trace"],
+  "properties": {
+    "ok": { "type": "boolean" },
+    "trace": { "type": "string", "pattern": "^tr_" },
+    "data": {},
+    "error": { "$ref": "problem.schema.json" },
+    "truncated": { "type": "boolean", "default": false },
+    "next_cursor": { "type": ["string", "null"] },
+    "cost": {
+      "type": "object",
+      "required": ["units"],
+      "properties": {
+        "units": { "type": "integer", "minimum": 0 },
+        "remaining": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "plan": {
+      "type": "object",
+      "required": ["effects", "commit_token", "expires_at"],
+      "properties": {
+        "effects": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/effect" }
+        },
+        "commit_token": { "type": "string", "pattern": "^ct_" },
+        "expires_at": { "type": "string", "format": "date-time" }
+      },
+      "additionalProperties": false
+    },
+    "approval": { "type": "string", "description": "URL of /_agent/approvals/{id} when status is 202" }
+  },
+  "allOf": [
+    { "if": { "properties": { "ok": { "const": true } } }, "then": { "required": ["data"], "not": { "required": ["error"] } } },
+    { "if": { "properties": { "ok": { "const": false } } }, "then": { "required": ["error"], "not": { "required": ["data"] } } }
+  ],
+  "additionalProperties": false
+}

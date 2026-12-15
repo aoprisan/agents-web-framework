@@ -1,0 +1,1 @@
+{ "ok": true, "data": { "invoice_id": "inv_81", "total_cents": 123000 }, "trace": "tr_01", "truncated": false, "cost": { "units": 1, "remaining": 999 } }

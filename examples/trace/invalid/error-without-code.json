@@ -1,0 +1,3 @@
+{ "id": "tr_13", "op": "invoice.create", "mode": "call", "input": {}, "reads": [],
+  "decision": { "outcome": "error", "status": 400 }, "effects": [],
+  "started_at": "2026-12-15T12:00:03Z", "duration_ms": 1 }
