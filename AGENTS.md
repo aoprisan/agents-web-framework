@@ -12,6 +12,8 @@ enough that three independent implementations behave identically.
 3. Tests are Hurl files. One file per contract section, numbered to match the spec.
    Each test must be runnable against a fresh server with only `base` and `run_id` set.
 4. Tests only use the reference app's operations (`reference-app/invoicing.md`).
+   Files run in parallel, so each one creates the data it needs.
+   Use `contains`, not `includes`: a `[*]` path that matches one item yields a scalar.
 5. Prefer precise, checkable statements over prose. If a rule cannot be tested, say so in
    the spec next to it.
 6. Version with git tags `v0.x.y`. Bump minor for breaking changes, patch otherwise, and
@@ -32,7 +34,7 @@ enough that three independent implementations behave identically.
 - [x] **M0: green CI.** `just check` passes locally and in GitHub Actions.
 - [x] **M1: complete schemas.** Add `trace.schema.json`, `job.schema.json`,
       `approval.schema.json`; reference them from the spec.
-- [ ] **M2: complete suite.** Cover every row of spec sections 2 to 9 with at least one
+- [x] **M2: complete suite.** Cover every row of spec sections 2 to 9 with at least one
       test, including `plan_stale` (two plans, one commit, then the second commit).
 - [ ] **M3: MCP checks.** Add tests that `tools/list` on `/mcp` returns one tool per
       operation with the same input schema as the op descriptor.

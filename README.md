@@ -21,6 +21,8 @@ application, and LLM agents that call it.
 
 ## Running the conformance suite
 
+Needs [Hurl](https://hurl.dev) 8.1 or later (CI pins 8.1.0).
+
 ```sh
 # start a framework's reference app on :8080, then
 just conformance http://localhost:8080

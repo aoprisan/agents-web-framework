@@ -39,7 +39,7 @@ client) MUST be generated from the declaration. Nothing is written twice by hand
 | --- | --- | --- |
 | `/op/{name}` | POST | Call. Body = input JSON. `?mode=plan` = dry run. |
 | `/op/{name}/commit` | POST | Apply a plan. Body `{"commit_token": "..."}`. |
-| `/mcp` | POST, GET | MCP over Streamable HTTP. One tool per operation. |
+| `/mcp` | POST, GET | MCP over Streamable HTTP. One tool per operation. *(Tests: M3.)* |
 | `/openapi.json` | GET | OpenAPI 3.1. |
 | `/.well-known/agent-card.json` | GET | A2A agent card. One skill per operation. |
 | `/llms.txt` | GET | One line per operation + link to its descriptor. |
@@ -71,7 +71,9 @@ it runs with `AGENT_CONTRACT_AUTO_APPROVE=1`, so no approval is ever pending.)*
 
 ## 3. Envelope
 
-Every `/op/*` response body is an envelope (schemas/envelope.schema.json):
+Every `/op/*` response body is an envelope (schemas/envelope.schema.json). Framework
+errors (section 4) use `type` `urn:agent-contract:{code}`; domain errors use
+`urn:op:{op}:{code}`.
 
 ```json
 { "ok": true, "data": { }, "trace": "tr_…", "truncated": false, "cost": { "units": 1, "remaining": 999 } }
@@ -99,15 +101,15 @@ extensions):
 | HTTP | `code` | When |
 | --- | --- | --- |
 | 200 | – | Success (including plan mode). |
-| 202 | `approval_required` | `money`/`irreversible` effect awaiting a human; body has `approval` URL. |
-| 400 | `invalid_input` | Schema violation; `path` = JSON Pointer of the first bad field. |
+| 202 | `approval_required` | `money`/`irreversible` effect awaiting a human; body has `approval` URL. *(Not covered: the suite auto-approves.)* |
+| 400 | `invalid_input` | Schema violation; `path` = JSON Pointer of the first bad field (of the missing field, when a required one is absent). |
 | 404 | `unknown_op` | No such operation; `next` lists close names. |
 | 409 | `plan_stale` | Data read by the plan changed before commit. |
 | 410 | `plan_expired` | Commit token expired or already used. |
 | 422 | domain code | A declared domain error. |
 | 428 | `idempotency_key_required` | Non-read op called without `Idempotency-Key`. |
-| 429 | `budget_exceeded` | Cost budget exhausted; `retry_after` set. |
-| 500 | `internal` | Bug. `retryable` true only for transient faults. |
+| 429 | `budget_exceeded` | Cost budget exhausted; `retry_after` set. *(Not covered: a caller cannot exhaust a budget on demand.)* |
+| 500 | `internal` | Bug. `retryable` true only for transient faults. *(Not covered: no way to cause one.)* |
 
 ## 5. Plan and commit
 
@@ -123,14 +125,17 @@ report the same ids.
 ## 6. Idempotency
 
 A repeated `Idempotency-Key` for the same op and same body returns the stored response
-with header `Idempotent-Replayed: true`. The same key with a different body returns 422
+with header `Idempotent-Replayed: true`. Only `trace` differs: the replay gets its own
+trace, whose `decision.outcome` is `replayed` and whose `effects` is empty. The same key with a different body returns 422
 `idempotency_key_reused`.
 
 ## 7. Token budget
 
 Requests MAY send `X-Agent-Budget: <approx tokens>` and `?fields=a,b.c`. Lists use
 `cursor`/`next_cursor`. A trimmed response sets `truncated: true` and says how to fetch
-the rest. Servers MUST NOT cut data silently.
+the rest. Servers MUST NOT cut data silently. *(Tested: `fields` with top-level names,
+`cursor`/`next_cursor`, and `truncated: true` under a small budget. Not tested: dotted
+`fields`, and how the response says to fetch the rest, which this version does not define.)*
 
 ## 8. Untrusted text
 
@@ -153,6 +158,7 @@ Every response has a `trace` id. `/_agent/trace/{id}` returns a trace document
   empty for plan mode, errors and replays.
 
 A framework MUST be able to replay a trace in tests and get the same decision.
+*(Not covered by the suite: replay happens in a framework's own tests.)*
 
 ## 10. Author-agent requirements
 
