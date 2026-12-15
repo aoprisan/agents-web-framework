@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/aoprisan/agent-contract/schemas/op-descriptor.schema.json",
+  "title": "Operation descriptor served at /_agent/ops/{name}",
+  "type": "object",
+  "required": ["name", "doc", "input_schema", "output_schema", "errors", "effects", "idempotency"],
+  "properties": {
+    "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$" },
+    "doc": { "type": "string", "minLength": 1 },
+    "input_schema": { "type": "object" },
+    "output_schema": { "type": "object" },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "title"],
+        "properties": {
+          "code": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "title": { "type": "string" },
+          "next": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["op", "why"],
+              "properties": { "op": { "type": "string" }, "why": { "type": "string" } },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "effects": {
+      "type": "array",
+      "items": { "enum": ["read", "write", "external", "money", "irreversible"] },
+      "uniqueItems": true
+    },
+    "idempotency": { "enum": ["none", "key_required"] },
+    "cost": { "type": "integer", "minimum": 0 },
+    "examples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["input"],
+        "properties": { "input": {}, "output": {}, "note": { "type": "string" } }
+      }
+    },
+    "spec": {
+      "type": "object",
+      "description": "lawspeaker: preconditions and invariant as text",
+      "properties": {
+        "preconditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "statement"],
+            "properties": { "name": { "type": "string" }, "statement": { "type": "string" } }
+          }
+        },
+        "invariant": { "type": "string" }
+      }
+    }
+  },
+  "additionalProperties": false
+}

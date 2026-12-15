@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/aoprisan/agent-contract/schemas/problem.schema.json",
+  "title": "Actionable error (RFC 9457 problem details plus agent extensions)",
+  "type": "object",
+  "required": ["type", "code", "title", "retryable"],
+  "properties": {
+    "type": { "type": "string", "description": "urn:op:{op}:{code} for domain errors, urn:agent-contract:{code} for framework errors" },
+    "code": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "title": { "type": "string" },
+    "detail": { "type": "string" },
+    "path": { "type": "string", "description": "JSON Pointer into the input" },
+    "retryable": { "type": "boolean" },
+    "retry_after": { "type": "integer", "minimum": 0, "description": "seconds" },
+    "next": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["op", "why"],
+        "properties": {
+          "op": { "type": "string" },
+          "why": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "failed": {
+      "type": "object",
+      "description": "lawspeaker: the named precondition that failed",
+      "required": ["name", "statement"],
+      "properties": {
+        "name": { "type": "string" },
+        "statement": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
