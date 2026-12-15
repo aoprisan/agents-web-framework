@@ -29,7 +29,7 @@ enough that three independent implementations behave identically.
 
 ## Milestones
 
-- [ ] **M0: green CI.** `just check` passes locally and in GitHub Actions.
+- [x] **M0: green CI.** `just check` passes locally and in GitHub Actions.
 - [x] **M1: complete schemas.** Add `trace.schema.json`, `job.schema.json`,
       `approval.schema.json`; reference them from the spec.
 - [ ] **M2: complete suite.** Cover every row of spec sections 2 to 9 with at least one
