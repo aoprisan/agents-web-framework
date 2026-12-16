@@ -22,3 +22,6 @@
   per operation whose `description` and `inputSchema` equal the descriptor's. Pins
   protocol version `2025-11-25`, JSON (not SSE) replies to single requests, a required
   `Mcp-Session-Id`, and tool names with `.` replaced by `_`.
+- Spec 2.1: how a call starts a job. Ops declared `job: true` (descriptor `"job": true`)
+  answer 202 `job_started` with a `job` URL (new envelope member); retries with the same
+  Idempotency-Key return the same job, then its response. Not covered by the suite.

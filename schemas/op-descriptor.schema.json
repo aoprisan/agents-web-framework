@@ -37,6 +37,7 @@
     },
     "idempotency": { "enum": ["none", "key_required"] },
     "cost": { "type": "integer", "minimum": 0 },
+    "job": { "type": "boolean", "description": "Calls run in the background and answer 202 job_started with a job URL (spec 2.1)" },
     "examples": {
       "type": "array",
       "items": {
