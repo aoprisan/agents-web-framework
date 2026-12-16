@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- CLAUDE.md: drop references to `just test` and `docs/DECISIONS.md`, which this repo does
+  not have.
+
 ## v0.3.0
 
 Breaking: the reference app gains three operations (ten in all), so servers built for

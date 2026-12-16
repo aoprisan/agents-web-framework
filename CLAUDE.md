@@ -2,9 +2,11 @@
 
 ## Claude Code specifics
 
-- Work in the loop described in AGENTS.md: edit, `just check`, `just test`, fix. Never
-  report a milestone done while either command fails.
-- Use the task list for the current milestone; tick items as tests go green.
-- When a toolchain API differs from what AGENTS.md or the skeleton assumes, trust the
-  compiler and the official docs, fix the code, and note the change in `docs/DECISIONS.md`.
-- Keep commits small: one operation, one rule or one fix per commit.
+- Work in the loop described in AGENTS.md: edit, `just check`, fix. When a reference app
+  is running, also run `just conformance <base>`. Never report a milestone done while
+  `just check` fails.
+- Use the task list for the current milestone; tick items as checks go green.
+- When a tool (ajv, Hurl, just) behaves differently from what AGENTS.md assumes, trust
+  the tool and its official docs, fix the schemas or tests, and record the change in
+  `CHANGELOG.md` and, if it affects other contributors, in AGENTS.md.
+- Keep commits small: one schema, one rule or one fix per commit.
