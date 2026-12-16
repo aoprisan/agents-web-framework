@@ -1,0 +1,6 @@
+{ "id": "tr_30", "op": "invoice.totals", "mode": "call",
+  "input": { "customer_id": "cus_1" },
+  "reads": [],
+  "decision": { "outcome": "job_started", "status": 202 },
+  "effects": [],
+  "started_at": "2026-12-16T12:00:00Z", "duration_ms": 1 }
