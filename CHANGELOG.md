@@ -5,6 +5,28 @@
 - CLAUDE.md: drop references to `just test` and `docs/DECISIONS.md`, which this repo does
   not have.
 
+## v0.3.0
+
+Breaking: the reference app gains three operations (ten in all), so servers built for
+v0.2 fail `02-discovery` and `02-mcp` until they add them.
+
+- Reference app: `invoice.delete` (`write`, `irreversible`) always waits for a human,
+  even under `AGENT_CONTRACT_AUTO_APPROVE`; `invoice.export` (`read`, `cost: 10`) runs
+  under a budget of 30 units per caller per hour; `invoice.send` (`external`) emails an
+  issued invoice through the fake outside service `mail.send`.
+- New `tests/02-approvals.hurl` (spec 2.2): the 202 envelope, the `pending` approval
+  document, the retry with the same key, key reuse, a domain error answered at once,
+  plan mode without approval, and the `approval_required` trace.
+- New `tests/03-cost.hurl` (spec 3.1): `cost.units` and `cost.remaining` until the
+  budget is spent, then 429 `budget_exceeded` with `retry_after`. It needs a fresh
+  server.
+- New `tests/05-external.hurl` (spec 5): a plan lists the `external` effect and makes no
+  call; its commit and a live call make it and trace it; a replay returns the same
+  `message_id`.
+- Spec 2.2: a gated call answers input, idempotency and domain errors at once; a retry
+  gets the same approval while it is pending; plan mode needs no approval.
+- Discovery and MCP tests now expect 10 operations.
+
 ## v0.2.0
 
 Breaking: the reference app gains a seventh operation, so servers built for v0.1 fail
