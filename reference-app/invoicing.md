@@ -44,6 +44,17 @@ suite. Storage is SQLite. Amounts are integer cents. Currency is ISO 4217 (`EUR`
 - input: `{ "customer_id"?: string, "cursor"?: string, "limit"?: integer (1..50, default 20) }`
 - output: `{ "items": [ { "invoice_id", "customer_id", "total_cents", "status" } ] }`
 
+### `invoice.totals`
+
+- effects: `read`; idempotency: `none`; `job: true` (spec 2.1)
+- input: `{ "customer_id": string }`
+- output: `{ "customer_id", "invoices": integer, "total_cents": integer }`
+- errors: `customer_not_found` (next: `customer.search`)
+- Runs as a job: a call with valid input answers 202 `job_started`; the job's `response`
+  holds the result, or `customer_not_found` when the customer does not exist.
+- invariant: `invoices` counts the customer's invoices and `total_cents` sums their
+  `total_cents`.
+
 ### `invoice.issue`
 
 - effects: `write`, `irreversible`; idempotency: `key_required`

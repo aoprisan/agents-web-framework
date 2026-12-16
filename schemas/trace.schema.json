@@ -30,7 +30,7 @@
       "type": "object",
       "required": ["outcome", "status"],
       "properties": {
-        "outcome": { "enum": ["ok", "error", "approval_required", "replayed"] },
+        "outcome": { "enum": ["ok", "error", "approval_required", "job_started", "replayed"] },
         "status": { "type": "integer", "minimum": 100, "maximum": 599, "description": "HTTP status sent" },
         "code": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "description": "Error code when outcome is error" }
       },

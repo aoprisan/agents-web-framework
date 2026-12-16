@@ -17,6 +17,8 @@ invoice_list_input: jsonpath "$[?(@.name == 'invoice.list')].input_schema"
 invoice_list_doc: jsonpath "$[?(@.name == 'invoice.list')].doc"
 invoice_issue_input: jsonpath "$[?(@.name == 'invoice.issue')].input_schema"
 invoice_issue_doc: jsonpath "$[?(@.name == 'invoice.issue')].doc"
+invoice_totals_input: jsonpath "$[?(@.name == 'invoice.totals')].input_schema"
+invoice_totals_doc: jsonpath "$[?(@.name == 'invoice.totals')].doc"
 
 POST {{base}}/mcp
 Accept: application/json, text/event-stream
@@ -56,7 +58,7 @@ HTTP 200
 header "Content-Type" contains "application/json"
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 2
-jsonpath "$.result.tools" count == 6
+jsonpath "$.result.tools" count == 7
 jsonpath "$.result.nextCursor" not exists
 jsonpath "$.result.tools[?(@.name == 'customer_create')].description" == "{{customer_create_doc}}"
 jsonpath "$.result.tools[?(@.name == 'customer_create')].inputSchema" == {{customer_create_input}}
@@ -70,3 +72,5 @@ jsonpath "$.result.tools[?(@.name == 'invoice_list')].description" == "{{invoice
 jsonpath "$.result.tools[?(@.name == 'invoice_list')].inputSchema" == {{invoice_list_input}}
 jsonpath "$.result.tools[?(@.name == 'invoice_issue')].description" == "{{invoice_issue_doc}}"
 jsonpath "$.result.tools[?(@.name == 'invoice_issue')].inputSchema" == {{invoice_issue_input}}
+jsonpath "$.result.tools[?(@.name == 'invoice_totals')].description" == "{{invoice_totals_doc}}"
+jsonpath "$.result.tools[?(@.name == 'invoice_totals')].inputSchema" == {{invoice_totals_input}}

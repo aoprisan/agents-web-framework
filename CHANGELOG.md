@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+- CLAUDE.md: drop references to `just test` and `docs/DECISIONS.md`, which this repo does
+  not have.
+
+## v0.2.0
+
+Breaking: the reference app gains a seventh operation, so servers built for v0.1 fail
+`02-discovery` and `02-mcp` until they add it.
+
+- Reference app: `invoice.totals` (`read`, `job: true`) sums a customer's invoices as a
+  job. New `tests/02-jobs.hurl` covers spec 2.1: 202 `job_started`, polling the job
+  document until `succeeded`, its `response`, the replay with the same key, the event
+  stream of an ended job, plan mode answering at once, and input errors answered
+  synchronously. Discovery and MCP tests now expect 7 operations.
+- Spec 2.1: a domain error may come back at once or as a `failed` job's `response`; a
+  retry after `cancelled` starts a new job; `progress` is optional; no HTTP cancel in
+  this version.
+- Spec 3.1 (new): the `cost` envelope member and 429 `budget_exceeded`. `units` is 0 for
+  replays and refusals, and `remaining` appears only under a budget; who a caller is and
+  how budgets renew are up to the server.
+- Spec 5: committing a plan with `external` effects makes the outside calls, so its
+  `data` may differ from the plan's where it depends on their responses.
+- Traces: `decision.outcome` gains `job_started`; a job's run has its own trace.
+
+## v0.1.0
+
 - Initial draft of the v0.1 contract, schemas and conformance tests.
 - Format Hurl tests with `hurlfmt` so `just check` passes (M0).
 - CI: install Hurl 8.1.0 from its `.deb` on Ubuntu 24.04; `gacts/install-hurl@v1` fails on the
@@ -22,5 +47,6 @@
   per operation whose `description` and `inputSchema` equal the descriptor's. Pins
   protocol version `2025-11-25`, JSON (not SSE) replies to single requests, a required
   `Mcp-Session-Id`, and tool names with `.` replaced by `_`.
-- CLAUDE.md: drop references to `just test` and `docs/DECISIONS.md`, which this repo does
-  not have.
+- Spec 2.1: how a call starts a job. Ops declared `job: true` (descriptor `"job": true`)
+  answer 202 `job_started` with a `job` URL (new envelope member); retries with the same
+  Idempotency-Key return the same job, then its response. Not covered by the suite.

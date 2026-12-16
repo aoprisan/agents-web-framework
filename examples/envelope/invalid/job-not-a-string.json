@@ -1,0 +1,4 @@
+{ "ok": false, "trace": "tr_05",
+  "error": { "type": "urn:agent-contract:job_started", "code": "job_started",
+             "title": "The call runs as a job", "retryable": false, "next": [] },
+  "job": { "id": "job_1" } }
