@@ -46,7 +46,8 @@
       },
       "additionalProperties": false
     },
-    "approval": { "type": "string", "description": "URL of /_agent/approvals/{id} when status is 202" }
+    "approval": { "type": "string", "description": "URL of /_agent/approvals/{id} when status is 202" },
+    "job": { "type": "string", "description": "URL of /_agent/jobs/{id} when status is 202 job_started" }
   },
   "allOf": [
     { "if": { "properties": { "ok": { "const": true } } }, "then": { "required": ["data"], "not": { "required": ["error"] } } },
