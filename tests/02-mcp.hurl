@@ -19,6 +19,12 @@ invoice_issue_input: jsonpath "$[?(@.name == 'invoice.issue')].input_schema"
 invoice_issue_doc: jsonpath "$[?(@.name == 'invoice.issue')].doc"
 invoice_totals_input: jsonpath "$[?(@.name == 'invoice.totals')].input_schema"
 invoice_totals_doc: jsonpath "$[?(@.name == 'invoice.totals')].doc"
+invoice_delete_input: jsonpath "$[?(@.name == 'invoice.delete')].input_schema"
+invoice_delete_doc: jsonpath "$[?(@.name == 'invoice.delete')].doc"
+invoice_export_input: jsonpath "$[?(@.name == 'invoice.export')].input_schema"
+invoice_export_doc: jsonpath "$[?(@.name == 'invoice.export')].doc"
+invoice_send_input: jsonpath "$[?(@.name == 'invoice.send')].input_schema"
+invoice_send_doc: jsonpath "$[?(@.name == 'invoice.send')].doc"
 
 POST {{base}}/mcp
 Accept: application/json, text/event-stream
@@ -58,7 +64,7 @@ HTTP 200
 header "Content-Type" contains "application/json"
 jsonpath "$.jsonrpc" == "2.0"
 jsonpath "$.id" == 2
-jsonpath "$.result.tools" count == 7
+jsonpath "$.result.tools" count == 10
 jsonpath "$.result.nextCursor" not exists
 jsonpath "$.result.tools[?(@.name == 'customer_create')].description" == "{{customer_create_doc}}"
 jsonpath "$.result.tools[?(@.name == 'customer_create')].inputSchema" == {{customer_create_input}}
@@ -74,3 +80,9 @@ jsonpath "$.result.tools[?(@.name == 'invoice_issue')].description" == "{{invoic
 jsonpath "$.result.tools[?(@.name == 'invoice_issue')].inputSchema" == {{invoice_issue_input}}
 jsonpath "$.result.tools[?(@.name == 'invoice_totals')].description" == "{{invoice_totals_doc}}"
 jsonpath "$.result.tools[?(@.name == 'invoice_totals')].inputSchema" == {{invoice_totals_input}}
+jsonpath "$.result.tools[?(@.name == 'invoice_delete')].description" == "{{invoice_delete_doc}}"
+jsonpath "$.result.tools[?(@.name == 'invoice_delete')].inputSchema" == {{invoice_delete_input}}
+jsonpath "$.result.tools[?(@.name == 'invoice_export')].description" == "{{invoice_export_doc}}"
+jsonpath "$.result.tools[?(@.name == 'invoice_export')].inputSchema" == {{invoice_export_input}}
+jsonpath "$.result.tools[?(@.name == 'invoice_send')].description" == "{{invoice_send_doc}}"
+jsonpath "$.result.tools[?(@.name == 'invoice_send')].inputSchema" == {{invoice_send_input}}
