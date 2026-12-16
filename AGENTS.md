@@ -40,8 +40,10 @@ enough that three independent implementations behave identically.
 - [x] **M3: MCP checks.** Add tests that `tools/list` on `/mcp` returns one tool per
       operation with the same input schema as the op descriptor.
 - [x] **M4: v0.1.0 tag** once bifrost passes the suite.
-- [ ] **M5: v0.2.0 tag**: jobs in the reference app and suite (`02-jobs.hurl`), cost
+- [x] **M5: v0.2.0 tag**: jobs in the reference app and suite (`02-jobs.hurl`), cost
       and external-call rules, `job_started` trace outcome, once bifrost passes.
+- [ ] **M6: v0.3.0 tag**: approvals (`invoice.delete`), cost (`invoice.export`) and
+      outside calls (`invoice.send`) in the reference app and suite, once bifrost passes.
 
 ## Definition of done
 

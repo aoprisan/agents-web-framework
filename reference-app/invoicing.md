@@ -63,3 +63,37 @@ suite. Storage is SQLite. Amounts are integer cents. Currency is ISO 4217 (`EUR`
 - errors: `invoice_not_found`, `already_issued`
 - Requires human approval (202 `approval_required`) unless the server runs with
   `AGENT_CONTRACT_AUTO_APPROVE=1`, which the conformance suite sets.
+
+### `invoice.delete`
+
+- effects: `write`, `irreversible`; idempotency: `key_required`
+- input: `{ "invoice_id": string }`
+- output: `{ "invoice_id", "deleted": true }`
+- errors: `invoice_not_found` (next: `invoice.list`), `already_issued` (next: `invoice.get`)
+- Deletes a draft invoice. Always requires human approval (202 `approval_required`):
+  `AGENT_CONTRACT_AUTO_APPROVE` does not apply to it, so the suite can test a pending
+  approval (spec 2.2).
+
+### `invoice.export`
+
+- effects: `read`; idempotency: `none`; `cost: 10` (spec 3.1)
+- input: `{ "invoice_id": string }`
+- output: `{ "invoice_id", "csv": {"untrusted": string} }`
+- errors: `invoice_not_found` (next: `invoice.list`)
+- `csv` has a header line `description,amount_cents` and one line per invoice line.
+  Descriptions are user-supplied, so the whole text is untrusted.
+- The reference app enforces a cost budget of 30 units per caller per hour, the caller
+  being the client's IP address. A fresh server therefore allows exactly three exports
+  from the suite's address in its first hour.
+
+### `invoice.send`
+
+- effects: `external`; idempotency: `key_required`
+- input: `{ "invoice_id": string, "to": string (3..200) }`
+- output: `{ "invoice_id", "message_id": string /^msg_/ }`
+- errors: `invoice_not_found` (next: `invoice.list`), `not_issued` (next: `invoice.issue`)
+- Emails an issued invoice through the outside service `mail.send`. The reference app's
+  `mail.send` is a fake that accepts every message and answers a `msg_` id; it never
+  sends anything. The call's effect is `{ "kind": "external", "target": "mail.send" }`. Plan mode
+  makes no outside call (spec 5): its `message_id` is a placeholder that also starts
+  with `msg_`.
